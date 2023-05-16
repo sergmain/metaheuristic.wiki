@@ -26,7 +26,7 @@ to check checksums of assets which were downloaded from Dispatchers to Processor
 ### Configuring Asset server
 
 To enable Assert server functionality you have to set the following properties 
-in [application.properties](/p/application_properties) file 
+in [application.properties](application_properties) file 
 
 ```properties
 spring.profiles.active = dispatcher
@@ -38,7 +38,7 @@ Create new user in Company #1 and add a role ASSET_REST_ACCESS to this account
 
 ### Configuring Dispatcher with 'replication' mode
 To enable communication of Dispather with Assert server the following properties must be set: 
-in [application.properties](/p/application_properties) file 
+in [application.properties](application_properties) file 
 
 ```properties
 spring.profiles.active = dispatcher
@@ -53,7 +53,7 @@ properties mh.dispatcher.asset.password and mh.dispatcher.asset.username
 must contain credential of user which was created in the previous step.
 
 ### Configuring Processors
-Configuration of Processor is done by modifying [dispatcher.yaml](/p/description-of-dispatcher-yaml) file
+Configuration of Processor is done by modifying [dispatcher.yaml](description-of-dispatcher-yaml) file
 
 ```yaml
     asset:
