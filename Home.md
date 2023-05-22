@@ -4,10 +4,10 @@ layout: default
 
 ## Main articles
 
+- [Metaheuristic Behavior Platform(MHBP)](MHBP)
+- [Immediate start](Immediate-start)
 - [Concept, architecture](concept-architecture)
-- [Quick start](quick-start)
 - [Full installation](full-installation)
-- [Cloud specific](clouds)
 - [Full table of content](full-table-of-content)
 - [License, Licensing, and Copyright](license-licensing-copyright)
 
@@ -46,6 +46,7 @@ layout: default
 - [Gen keys](gen-keys)
 
 ### I
+- [Immediate start](Immediate-start)
 - [Installation (full)](full-installation)
 - [Installation (quick)](quick-start)
 - [Internal function](internal-function)
