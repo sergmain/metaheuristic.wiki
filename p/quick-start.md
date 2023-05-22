@@ -14,24 +14,7 @@ layout: default
 - [to Index](/index)
 
 
-## Quick start from docker
-
-Docker tag: sergmain/metaheuristic:metaheuristic-quickstart-embedded  
-bind ports 8083:3083
-
-Access a simple UI of Metaheuristic via [http://localhost:8083](http://localhost:8083)
-
-or access an Angular-based UI of Metaheuristic via
-[https://adocker8083.metaheuristic.ai/#/](https://adocker8083.metaheuristic.ai/#/)  
-
-continue reading at [start running the actual tasks](#quick-start-with-running-the-actual-tasks) 
-
-
-
 ## Quick start
->**Attention**. The 'Quick start' mode is working with embedded db which is being hosted in memory. 
-As a result after stopping Metaheuristic all data will be lost.
-
 
 #### Prerequisites for command-line installation: Java Development Kit (JDK) 17
 
