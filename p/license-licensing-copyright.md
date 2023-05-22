@@ -39,11 +39,11 @@ Accounts in Main company (ID #1) are excluded from counting.
 
 Commercial usage
 
-| Type of customer (Org or personal)                                  | Annual subscription       |
-|---------------------------------------------------------------------|---------------------------|
-| All other cases when there are 25 Processors\*\* or more.\*\*\*\*\* | $25k for Dispatcher\*\*\* | 
-|                                                                     | $500 per Processor\*\*    | 
-|                                                                     | $240 per User\*           | 
+| Type of customer (Org or personal)                        | Annual subscription       |
+|-----------------------------------------------------------|---------------------------|
+| All other cases when there are 25 Processors\*\* or more, | $25k for Dispatcher\*\*\* | 
+| multi-tenant/multi user installation,                     | $500 per Processor        | 
+| commercial support.                                       | $240 per User\*           | 
 
 
 \* User is person with distinctive account in db. If person has 2 accounts this is calculated as 2 Users.
