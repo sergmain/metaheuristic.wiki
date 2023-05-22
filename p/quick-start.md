@@ -6,7 +6,6 @@ layout: default
 
 ## Table of contents
 
-- [Quick start from docker](#quick-start-from-docker)
 - [Quick start](#quick-start)
 - [Quick start for evaluating UI only](#quick-start-for-evaluating-ui-only)
 - [Quick start with running the actual tasks](#quick-start-with-running-the-actual-tasks)
