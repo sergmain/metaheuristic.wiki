@@ -29,12 +29,12 @@ For commercial use you must buy commercial annual subscription if needed:
 | Commercial usage without MHBP, less than 25 Processors\*\*       | Free to use           | 
 | Commercial usage with MHBP, one instance of DB per account\*\*\* | Free to use           | 
 
-\* Ownership of company must be directed, ownership via any kind of proxy company is prohibited.  
+\* Ownership of company must be directed, ownership via any kind of proxy company is prohibited.   
 \*\* Processors are client parts of metaheuristic which are processing tasks.
 One instance of Metaheuristic can handle multiply Processors.   
-\*\*\* instance of DB is an installation of database in OS, not a scheme or database in term of DLL. 
+\*\*\* instance of DB is an installation of database in OS, not a scheme or database in term of DLL.  
 I.e. - if you want to use multi-tenant option and host all your companies and users in one installation of DB, you have to buy subscription.
-Accounts in Main company (ID #1) are excluded from counting.
+Accounts in Main company (ID #1) are excluded from counting. 
 \*\*\*\* Citing isn't required but we will be glad if you cite Metaheuristic in your paper.   
 
 Commercial usage
@@ -46,14 +46,13 @@ All other cases when there are 25 Processors\*\* or more, multi-tenant/multi use
 
     
 \* User is person with distinctive account in db. If person has 2 accounts this is calculated as 2 Users.
-Accounts in Main company (ID #1) are excluded from counting.
+Accounts in Main company (ID #1) are excluded from counting. 
 \*\* Processors are client parts of metaheuristic which are processing tasks.
-One instance of Metaheuristic can handle multiply Processors. For using MHBP only, Processors aren't needed.   
+One instance of Metaheuristic can handle multiply Processors. For using MHBP only, Processors aren't needed.    
 \*\*\* Dispatcher is a server part of metaheuristic which is serving all configurations 
 and managing the process of assigning tasks to Processors.   
 
-If your installation has lesser that 25 Processors but you need commercial support, 
-you can buy it at the same price. 
+If you need a commercial support, it can be bought at the same price as for Commercial usage. 
 
 ## Copyright
 Innovation platforms LLC, San Francisco, US, 2023
