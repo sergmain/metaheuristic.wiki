@@ -44,7 +44,13 @@ java -Xms1g -Xmx1g -Dfile.encoding=UTF-8 -Dspring.profiles.active=dispatcher,h2 
  
 Metaheuristic will be launched on port 8080. So be sure that this port is free.
 
-- access http://localhost:8080/
-    - login: qqq
-    - password: 123
+Upload exported before a backup:
+
+- go to directory docs-dev/mhbp and launch a script 'curl-mhbp-backup-import'
+
+access http://localhost:8080/
+- login: qqq
+- password: 123
+
+
 
