@@ -32,7 +32,6 @@ SPRING_APPLICATION_JSON =
   "mh.dispatcher.master-username": "q",  
   "mh.dispatcher.public-key": "<public-key>",  
   "mh.dispatcher.enabled": true,  
-  "mh.dispatcher.dir": "./mh-dispatcher",  
   "mh.dispatcher.chunk-size": "900k",  
   "mh.processor.enabled": false,  
   "mh.branding": "<desired-branding-name>"
@@ -99,21 +98,21 @@ pass: 123
 
 ## Docker
 Docker image is located here:
-[https://hub.docker.com/repository/docker/sergmain/metaheuristic](https://hub.docker.com/repository/docker/sergmain/metaheuristic)
+[https://hub.docker.com/repository/docker/sergmain/metaheuristic-quickstart/general](https://hub.docker.com/repository/docker/sergmain/metaheuristic-quickstart/general)
 
-its tag: 
+pull: 
 ```text
-sergmain/metaheuristic:metaheuristic-quickstart-embedded
+docker pull sergmain/metaheuristic-quickstart:latest
 ```
 
 Quick start image is ready for using only as demo because it has 
 a configured embedded in-memory database (which is H2) and after shut downing all data will be lost.
 For persistent installation you need to use stand-alone db, mysql or postgres.
 
-bind ports: 8083:8083
+bind ports: 8083:8080
 
 Access an Angular-based UI of Metaheuristic via
-[https://adocker8083.metaheuristic.ai/#/](https://adocker8083.metaheuristic.ai/#/)
+
 
 
 ## TBA 
