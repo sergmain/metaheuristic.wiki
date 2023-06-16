@@ -38,9 +38,9 @@ It can be, actually, any path of directory but you have to make a change in comm
 #### Command-line and others
 Command line for launching is:
 ```commandline
-java -Xms1g -Xmx1g -Dfile.encoding=UTF-8 -Dspring.profiles.active=dispatcher,h2 -DMH_HOME=/mhbp_home -jar distrib/metaheuristic.jar
+java -Xms1g -Xmx1g -Dfile.encoding=UTF-8 -Dspring.profiles.active=dispatcher,h2 -Dmh.home=/mhbp_home -jar distrib/metaheuristic.jar
 ```
->if you decided to use different path for working directory, then you have to change a value in -DMH_HOME=/mhbp_home to -DMH_HOME=< new path >
+>if you decided to use different path for working directory, then you have to change a value in -Dmh.home=/mhbp_home to -Dmh.home=< new path >
  
 Metaheuristic will be launched on port 8080. So be sure that this port is free.
 
