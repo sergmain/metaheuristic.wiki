@@ -41,9 +41,12 @@ mvnw clean install -f pom.xml -Dmaven.test.skip=true
 ```
 
 1. Change dir to /mh-root and run command:
-```text
-java -Dspring.profiles.active=quickstart,dispatcher,processor -jar metaheuristic/apps/metaheuristic/target/metaheuristic.jar --mh.processor.default-dispatcher-yaml-file=metaheuristic/docs-dev/cfg/default-cfg/dispatcher.yaml --mh.processor.default-env-yaml-file=metaheuristic/docs-dev/cfg/default-cfg/env.yaml 
+```commandline
+java -Xms1g -Xmx1g -Dfile.encoding=UTF-8 -Dspring.profiles.active=dispatcher,h2 -Dmh.home=/mhbp_home -jar metaheuristic/apps/metaheuristic/target/metaheuristic.jar --mh.processor.default-dispatcher-yaml-file=metaheuristic/docs-dev/cfg/default-cfg/dispatcher.yaml --mh.processor.default-env-yaml-file=metaheuristic/docs-dev/cfg/default-cfg/env.yaml 
 ```
+
+> If you want to evaluate MHBP functionality, like Scenario, continue reading at [MHBP](MHBP)
+
 
 1. Change dir to /mh-root/metaheuristic-assets/examples/simple-metrics and run scripts:
 ```text
