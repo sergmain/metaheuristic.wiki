@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Development of Function 
 

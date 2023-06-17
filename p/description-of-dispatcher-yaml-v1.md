@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Description of dispatcher.yaml config file, version 1
 

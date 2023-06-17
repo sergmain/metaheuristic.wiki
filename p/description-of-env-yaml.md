@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Description of env.yaml config file, version 2
 

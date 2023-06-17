@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Concept, architecture, roadmap
 

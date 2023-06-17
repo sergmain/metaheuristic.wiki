@@ -1,6 +1,3 @@
----
-layout: default
----
 
 - [Index](/index)
 - [Back to Cases](/p/c/cases)

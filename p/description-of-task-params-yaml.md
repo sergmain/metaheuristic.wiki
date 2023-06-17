@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Description of params.yaml for Task
 

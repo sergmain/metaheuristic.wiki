@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # List of all schemas
 

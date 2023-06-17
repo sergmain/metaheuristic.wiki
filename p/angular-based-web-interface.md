@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Angular-based web-interface 
 

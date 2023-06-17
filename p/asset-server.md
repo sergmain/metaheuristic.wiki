@@ -1,6 +1,3 @@
----
-layout: default
----
 # Asset server 
 
 ## Table of contents

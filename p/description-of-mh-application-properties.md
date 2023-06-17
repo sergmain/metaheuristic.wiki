@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Description of application.properties
 

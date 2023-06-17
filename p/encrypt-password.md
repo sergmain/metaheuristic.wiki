@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Encrypt a password for application.properties file
 

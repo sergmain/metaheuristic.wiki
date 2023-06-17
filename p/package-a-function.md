@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Package a Function
 

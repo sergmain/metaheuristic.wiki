@@ -1,6 +1,3 @@
----
-layout: default
----
 
 # Internal function mh.batch-splitter
 

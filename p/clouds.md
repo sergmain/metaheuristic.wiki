@@ -1,6 +1,3 @@
----
-layout: default
----
 # Clouds 
 
 ## Table of contents
