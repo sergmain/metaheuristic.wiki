@@ -18,7 +18,7 @@ Common cases of usage are:
  - Bulk processing of images. 
  - Bulk processing of text. 
 
-All calcualtions are performed by distributed functions.
+All calculations are performed by distributed functions.
 
 Metaheuristic can be deployed on-premiceses or in cloud. 
 On-premises deployment allows to utilize internal computationa resource in more efficient way, i.e. running tasks at night. 
