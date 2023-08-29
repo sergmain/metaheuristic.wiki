@@ -20,8 +20,8 @@ Common cases of usage are:
 
 All calculations are performed by distributed functions.
 
-Metaheuristic can be deployed on-premiceses or in cloud. 
-On-premises deployment allows to utilize internal computationa resource in more efficient way, i.e. running tasks at night. 
+Metaheuristic can be deployed on-premises or in cloud. 
+On-premises deployment allows to utilize internal computational resource in more efficient way, i.e. running tasks at night. 
 Also it helps to protect companies' intellectual property.    
      
 
@@ -49,7 +49,7 @@ Tasks can have any number of Variables for its execution purpose.
 The most common case for hyper-parameter optimization is when Variables are dataset, model fitting/predicting, metrics.
 For full description of Variables see [documentation on Variables](variable)
 
-Communications between Processors and Dispatcher base on pull mode - Processors constantly start communiccation with Dispatcher. 
+Communications between Processors and Dispatcher base on pull mode - Processors constantly start communication with Dispatcher. 
 Push mode isn't supported.
 
 
