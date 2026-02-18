@@ -6,4 +6,4 @@
 - [Enable scheduling](#enable-scheduling)
 - [](#enable-scheduling)
 
-- [to Index](index)
+- [to Index](Home)

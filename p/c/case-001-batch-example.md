@@ -6,7 +6,7 @@
 - [Description](#Description)
 - [Implementation](#Implementation)
 
-- [to Index](index)
+- [to Index](Home)
 - [Back to Cases](/p/c/cases)
 
 

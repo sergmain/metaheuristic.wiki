@@ -6,7 +6,7 @@
 - [Concept](#concept)
 - [Architecture](#architecture)
 
-- [to Index](index)
+- [to Index](Home)
 
 ## Concept
 Metaheuristic is an application which implements (or intended to) a Turing complete machine. The main use of MH is a management of distributed tasks.

@@ -11,7 +11,7 @@
 - [Schedule samples](#Schedule samples)
 
 - [to description of dispatcher.yaml, version 2](/p/description-of-dispatcher-yaml)
-- [to Index](index)
+- [to Index](Home)
 
 
 ### Schemas

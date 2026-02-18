@@ -5,7 +5,7 @@
 
 - [Matrix](#matrix)
 
-- [to Index](index)
+- [to Index](Home)
 
 ## Matrix
 

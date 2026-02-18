@@ -7,6 +7,6 @@
 - [Configuration](#configuration)
 - [Packaging](#packaging)
 
-- [to Index](index)
+- [to Index](Home)
 
 

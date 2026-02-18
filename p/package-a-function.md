@@ -5,7 +5,7 @@
 
 - [Intro](#intro)
 
-- [to Index](index)
+- [to Index](Home)
 
 ## Intro
 

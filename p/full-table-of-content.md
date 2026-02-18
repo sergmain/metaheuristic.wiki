@@ -1,5 +1,5 @@
 
-- [Index](index)
+- [to Index](Home)
 
 ## Full Table of contents
 

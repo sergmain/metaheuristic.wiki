@@ -1,7 +1,7 @@
 
 # Function
 
-- [to Index](index)
+- [to Index](Home)
 
 ## Table of contents
 

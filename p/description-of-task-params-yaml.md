@@ -7,7 +7,7 @@
 - [Definition](#definition)
 - [Structure](#structure)
 
-- [to Index](index)
+- [to Index](Home)
 
 
 ### Schemas

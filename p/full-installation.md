@@ -9,7 +9,7 @@
 - [Launching of Metaheuristic](#launching-of-metaheuristic)
 - [Configure REST account](#configure-rest-account)
 
-- [to Index](index)
+- [to Index](Home)
 
 
 >This documentation is about how to install Metaheuristic locally. For cloud installation see [Clouds](clouds) 
