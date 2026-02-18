@@ -1,7 +1,7 @@
 
 # Bundle
 
-- [to Index](/index)
+- [to Index](index)
 
 ## Table of contents
 

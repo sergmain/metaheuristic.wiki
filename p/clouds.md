@@ -7,7 +7,7 @@
 - [Docker](#docker)
 - [GCP, AWS, K8s](#tba)
 
-- [to Index](/index)
+- [to Index](../index)
 
 
 ## Heroku

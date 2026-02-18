@@ -7,7 +7,7 @@
 - [Copyright](#copyright)
 - [How to cite Metaheuristic](#how-to-cite-metaheuristic)
 
-- [to Index](/index)
+- [to Index](index)
 
 ## License and licensing
 Metaheuristic has a dual licensing.

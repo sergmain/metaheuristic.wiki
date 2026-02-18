@@ -5,7 +5,7 @@
 
 - [Immediate start](#immediate-start)
 
-- [to Index](/index)
+- [to Index](index)
 
 
 ## Immediate start

@@ -12,7 +12,7 @@
 - [mh.finish](#finish)
 
  
-- [to Index](/index)
+- [to Index](index)
 
 
 ### Definition

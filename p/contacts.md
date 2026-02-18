@@ -5,7 +5,7 @@
 
 - [Contacts](#contacts)
 
-- [to Index](/index)
+- [to Index](index)
 
 ## Contacts
 

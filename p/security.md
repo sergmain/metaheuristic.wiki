@@ -17,7 +17,7 @@
 - [Configuring Public key](#configuring-public-key)
 - [Enabling CORS protection](#enabling-cors-protection)
 
-- [to Index](/index)
+- [to Index](index)
 
 ## Intro
 

@@ -5,7 +5,7 @@
 
 - [Definition](#definition)
 
-- [to Index](/index)
+- [to Index](index)
 
 ## Definition
 Metaheuristic is using a password with BCrypt encryption. For encrypting a password use the following command:

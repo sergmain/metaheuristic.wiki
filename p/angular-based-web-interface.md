@@ -1,7 +1,7 @@
 
 # Angular-based web-interface 
 
-- [to Index](/index)
+- [to Index](index)
 
 ## Table of contents
 

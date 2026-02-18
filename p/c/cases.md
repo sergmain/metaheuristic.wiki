@@ -1,5 +1,5 @@
 
-- [Index](/index)
+- [Index](../index)
 
 
 ## Cases

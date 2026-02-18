@@ -1,5 +1,5 @@
 
-- [Index](/index)
+- [Index](index)
 
 ## Table of contents
 

@@ -5,7 +5,7 @@
 
 - [Definition](#definition) 
  
-- [to Index](/index)
+- [to Index](index)
 - [to list of Internal functions](internal-function)
 
 

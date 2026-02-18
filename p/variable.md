@@ -6,7 +6,7 @@
 - [Definition](#definition)
 - [Creation](#creation)
 
-- [to Index](/index)
+- [to Index](index)
 
 ### Definition
 

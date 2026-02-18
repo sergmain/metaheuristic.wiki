@@ -7,7 +7,7 @@
 - [Batch specific Source code](#batch-specific-source-code)
 - [Experiment specific Source code](#experiment-specific-source-code)
 
-- [to Index](/index)
+- [to Index](index)
 
 ## General Source code
 

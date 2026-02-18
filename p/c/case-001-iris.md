@@ -1,5 +1,5 @@
 
-- [Index](/index)
+- [Index](../index)
 - [Back to Cases](/p/c/cases)
 
 ## Table of contents

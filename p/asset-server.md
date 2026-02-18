@@ -5,7 +5,7 @@
 - [Concept](#concept)
 - [Description](#description)
 
-- [to Index](/index)
+- [to Index](index)
 
 
 ## Concept

@@ -7,7 +7,7 @@
 - [Quick start for evaluating UI only](#quick-start-for-evaluating-ui-only)
 - [Quick start with running the actual tasks](#quick-start-with-running-the-actual-tasks)
 
-- [to Index](/index)
+- [to Index](index)
 
 
 ## Quick start

@@ -8,7 +8,7 @@
 - [Structure](#structure)
 
 - [to description of env.yaml, version 2](/p/description-of-env-yaml)
-- [to Index](/index)
+- [to Index](index)
 
 
 ### Schemas
