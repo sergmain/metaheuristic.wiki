@@ -3,13 +3,16 @@
 
 ## Full Table of contents
 
-- [A](#a) B [C](#c) [D](#d) [E](#e) [F](#f) [G](#g) H [I](#i) J K [L](#l) [M](#m) N O [P](#p) [Q](#q) [R](#r) [S](#s) [T](#t) U [V](#v) W X Y Z 
+- [A](#a) [B](#b) [C](#c) [D](#d) [E](#e) [F](#f) [G](#g) H [I](#i) J K [L](#l) [M](#m) N O [P](#p) [Q](#q) [R](#r) [S](#s) [T](#t) U [V](#v) W X Y Z 
 
 ### A
 - [Angular-based web-interface](/p/angular-based-web-interface)
 - [application.properties](/p/application_properties)
 - [Architecture](/p/concept-architecture#architecture)
 - [Asset server](/p/asset-server)
+
+### B
+- [Bundle](/p/bundle)
 
 ### C
 - [Cases](/p/c/cases)
