@@ -1,7 +1,6 @@
 
 ## Main articles
 
-- [Metaheuristic Behavior Platform(MHBP)](MHBP)
 - [Immediate start](Immediate-start)
 - [Concept, architecture](concept-architecture)
 - [Full installation](full-installation)
@@ -55,6 +54,7 @@
 - [License, licensing](license-licensing-copyright#license-and-licensing)
 
 ### M
+- [Metaheuristic Behavior Platform(MHBP)](MHBP)
 
 ### P
 - [Package a Function](package-a-function)
