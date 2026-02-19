@@ -27,7 +27,7 @@ public class SourceCodeParamsYamlV5 implements BaseParams {
 }
 ```
 
-The **current** (latest) version class is named without a version suffix, e.g. `SourceCodeParamsYaml`. It is structurally identical or nearly identical to the highest-numbered versioned class. This is the class that all application business logic uses.
+The **current** (latest) version class is named without a version suffix, e.g. `SourceCodeParamsYaml`. **This class must be kept as a copy of the highest-numbered versioned class** (e.g. if the latest version is V5, then `SourceCodeParamsYaml` and `SourceCodeParamsYamlV5` must have the same fields and structure). The version-less class may contain minor refinements such as additional interface implementations or improved validation messages, but the data schema must remain identical. All inner classes in the version-less class are named without a version suffix (e.g. `Process` instead of `ProcessV5`). This is the only class that application business logic works with.
 
 ### 2. Version-Specific Utility Classes (`*ParamsYamlUtilsV<N>`)
 
@@ -196,21 +196,142 @@ When serializing to an older version (via `toStringAsVersion()`), the reverse ch
 
 ## How to Add a New Version
 
-When the schema needs to evolve, follow these steps:
+This is the most common task when working with the multi-versioning system. Below is a detailed walkthrough. Suppose the current latest version is V5 and you need to create V6.
 
-1. **Create a new versioned data class** - e.g., `FooParamsYamlV(N+1)` with the new schema. Copy the existing current non-suffixed data class (which represents the previous latest version) and rename it with a `V(N+1)` suffix. Suffix all inner classes with `V(N+1)` as well.
+### Step 1. Create the new versioned data class
 
-2. **Update the current data class** - Modify the non-suffixed `FooParamsYaml` to reflect the new schema changes. Increment its `version` field to `N+1`.
+Copy the current version-less data class (e.g. `FooParamsYaml`) and rename the copy to `FooParamsYamlV6`. This snapshot preserves the V5 schema under a versioned name. Rename all inner classes to include the version suffix:
+- `Process` becomes `ProcessV6`
+- `Variable` becomes `VariableV6`
+- etc.
 
-3. **Create a new utility class** - `FooParamsYamlUtilsV(N+1)` extending `AbstractParamsYamlUtils`. Implement `upgradeTo()` with the mapping from `V(N+1)` to the new current class. `nextUtil()` should return `null`, as this is now the last in the chain.
+Set `public final int version = 6;` in the new class.
 
-4. **Update the previous latest utility** - The old `FooParamsYamlUtilsVN` now needs to:
-    - Change its `NextT` generic type from the current class to `FooParamsYamlV(N+1)`.
-    - Change its `NextU` generic type to `FooParamsYamlUtilsV(N+1)`.
-    - Update `upgradeTo()` to map from `VN` to `V(N+1)` instead of to the current class.
-    - Update `nextUtil()` to return the `V(N+1)` utility.
+### Step 2. Update the current (version-less) data class
 
-5. **Update the registry** - In `FooParamsYamlUtils`, add the new utility instance, update `DEFAULT_UTILS` to point to it, and add it to the version map.
+Modify `FooParamsYaml` with your schema changes (add/remove/rename fields, add new inner classes, etc.). Increment its version field:
+
+```java
+// Before
+public final int version = 5;
+
+// After
+public final int version = 6;
+```
+
+Remember: after this step, `FooParamsYamlV6` (created in Step 1) is the frozen snapshot of the old schema, and `FooParamsYaml` is the new schema. The inner classes in `FooParamsYaml` stay without version suffixes.
+
+### Step 3. Create the new utility class
+
+Create `FooParamsYamlUtilsV6` that upgrades from `FooParamsYamlV6` to `FooParamsYaml`. Since this is the latest version, its `nextUtil()` returns `null`:
+
+```java
+public class FooParamsYamlUtilsV6
+    extends AbstractParamsYamlUtils<
+        FooParamsYamlV6,     // current versioned data
+        FooParamsYaml,       // upgrades to the version-less (latest) class
+        Void,                // no next utility (end of chain)
+        Void, Void, Void>    // downgrade not supported
+{
+    @Override
+    public int getVersion() { return 6; }
+
+    @Override
+    public Yaml getYaml() { return YamlUtils.init(FooParamsYamlV6.class); }
+
+    @Override
+    public FooParamsYaml upgradeTo(FooParamsYamlV6 v6) {
+        v6.checkIntegrity();
+        FooParamsYaml p = new FooParamsYaml();
+        // ... map all fields from v6 to p ...
+        // ... set defaults for any new fields ...
+        p.checkIntegrity();
+        return p;
+    }
+
+    @Override
+    public Void nextUtil() { return null; }  // end of chain
+
+    @Override
+    public Void prevUtil() { return null; }
+
+    @Override
+    public Void downgradeTo(Void yaml) {
+        throw new DowngradeNotSupportedException();
+    }
+
+    @Override
+    public FooParamsYamlV6 to(String s) {
+        final FooParamsYamlV6 p = getYaml().load(s);
+        // ... validate ...
+        return p;
+    }
+
+    @Override
+    public String toString(FooParamsYamlV6 yaml) {
+        return getYaml().dump(yaml);
+    }
+}
+```
+
+### Step 4. Rewire the previous latest utility
+
+The old `FooParamsYamlUtilsV5` was previously the end of the chain (upgrading V5 directly to FooParamsYaml). Now it must upgrade to V6 instead and point to V6 as the next link:
+
+```java
+// BEFORE (V5 was the last in the chain):
+public class FooParamsYamlUtilsV5
+    extends AbstractParamsYamlUtils<
+        FooParamsYamlV5,
+        FooParamsYaml,       // was upgrading to version-less
+        Void,                // no next utility
+        Void, Void, Void>
+
+// AFTER (V5 now upgrades to V6):
+public class FooParamsYamlUtilsV5
+    extends AbstractParamsYamlUtils<
+        FooParamsYamlV5,
+        FooParamsYamlV6,             // now upgrades to V6
+        FooParamsYamlUtilsV6,        // next utility is V6
+        Void, Void, Void>
+```
+
+Update the methods accordingly:
+- `upgradeTo()`: change return type from `FooParamsYaml` to `FooParamsYamlV6`, map V5 fields to V6 fields.
+- `nextUtil()`: return `FooParamsYamlUtils.BASE_YAML_UTILS.getForVersion(6)` instead of `null`.
+
+### Step 5. Update the registry
+
+In `FooParamsYamlUtils`, register the new utility and set it as default:
+
+```java
+// Add the new utility instance
+private static final FooParamsYamlUtilsV6 YAML_UTILS_V_6 = new FooParamsYamlUtilsV6();
+
+// Update DEFAULT_UTILS to point to the new latest
+private static final FooParamsYamlUtilsV6 DEFAULT_UTILS = YAML_UTILS_V_6;
+
+// Add to the version map
+public static final BaseYamlUtils<FooParamsYaml> BASE_YAML_UTILS = new BaseYamlUtils<>(
+    Map.of(
+        1, YAML_UTILS_V_1,
+        2, YAML_UTILS_V_2,
+        3, YAML_UTILS_V_3,
+        4, YAML_UTILS_V_4,
+        5, YAML_UTILS_V_5,
+        6, YAML_UTILS_V_6    // new entry
+    ),
+    DEFAULT_UTILS
+);
+```
+
+### Summary checklist
+
+- [ ] New versioned data class created (`*V6`) as a copy of the old version-less class, with all inner classes suffixed
+- [ ] Version-less data class updated with new schema changes and incremented version field
+- [ ] New utility class created (`*UtilsV6`) with `upgradeTo()` mapping V6 to version-less, `nextUtil()` returns null
+- [ ] Previous utility (`*UtilsV5`) rewired: generic types changed, `upgradeTo()` now maps V5 to V6, `nextUtil()` returns V6 utility
+- [ ] Registry updated: new utility added to the map, `DEFAULT_UTILS` updated
 
 ## Package Organization
 
