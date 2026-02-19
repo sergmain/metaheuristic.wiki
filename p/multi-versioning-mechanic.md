@@ -27,6 +27,8 @@ public class SourceCodeParamsYamlV5 implements BaseParams {
 }
 ```
 
+**IMPORTANT: All non-latest versioned data classes are immutable schemas.** Once a versioned class (e.g. `*ParamsYamlV3`) has been created as a frozen snapshot, its field structure must never be modified — no fields may be added, removed, or renamed. These classes represent the exact schema at that version number and serve as stable reference points for the upgrade chain. Only the version-less (latest) class may be modified with new schema changes.
+
 The **current** (latest) version class is named without a version suffix, e.g. `SourceCodeParamsYaml`. **This class must be kept as a copy of the highest-numbered versioned class** (e.g. if the latest version is V5, then `SourceCodeParamsYaml` and `SourceCodeParamsYamlV5` must have the same fields and structure). The version-less class may contain minor refinements such as additional interface implementations or improved validation messages, but the data schema must remain identical. All inner classes in the version-less class are named without a version suffix (e.g. `Process` instead of `ProcessV5`). This is the only class that application business logic works with.
 
 ### 2. Version-Specific Utility Classes (`*ParamsYamlUtilsV<N>`)
@@ -219,7 +221,7 @@ public final int version = 5;
 public final int version = 6;
 ```
 
-Remember: after this step, `FooParamsYamlV6` (created in Step 1) is the frozen snapshot of the old schema, and `FooParamsYaml` is the new schema. The inner classes in `FooParamsYaml` stay without version suffixes.
+Remember: after this step, `FooParamsYamlV6` (created in Step 1) is the frozen snapshot of the old schema, and `FooParamsYaml` is the new schema. The inner classes in `FooParamsYaml` stay without version suffixes. From this point on, `FooParamsYamlV6` must never be modified — its field structure is permanently immutable.
 
 ### Step 3. Create the new utility class
 
@@ -328,6 +330,7 @@ public static final BaseYamlUtils<FooParamsYaml> BASE_YAML_UTILS = new BaseYamlU
 ### Summary checklist
 
 - [ ] New versioned data class created (`*V6`) as a copy of the old version-less class, with all inner classes suffixed
+- [ ] All previously created versioned data classes (`*V1` through `*V5`) are left untouched — their field structures are immutable
 - [ ] Version-less data class updated with new schema changes and incremented version field
 - [ ] New utility class created (`*UtilsV6`) with `upgradeTo()` mapping V6 to version-less, `nextUtil()` returns null
 - [ ] Previous utility (`*UtilsV5`) rewired: generic types changed, `upgradeTo()` now maps V5 to V6, `nextUtil()` returns V6 utility
