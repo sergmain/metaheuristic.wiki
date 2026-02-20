@@ -9,6 +9,7 @@
 - [Bundle configuration](#bundle-configuration)
 - [Bundle item types](#bundle-item-types)
 - [Directory structure](#directory-structure)
+- [Structure inside bundle.zip](#structure-inside-bundlezip)
 - [Function configuration inside Bundle](#function-configuration-inside-bundle)
 - [SourceCode configuration inside Bundle](#sourcecode-configuration-inside-bundle)
 - [Packaging a Bundle](#packaging-a-bundle)
@@ -81,6 +82,41 @@ my-bundle/
 Each function directory contains a `mh-function.yaml` file (version 2 format) and the function's executable file (if sourcing is `dispatcher`). SourceCode directories contain one or more YAML files with SourceCode definitions.
 
 
+
+## Structure inside bundle.zip
+
+When a Bundle is packaged into a zip archive, the archive must **not** contain a top-level wrapping directory. The bundle configuration file and all item directories must be at the root level of the zip.
+
+Correct structure inside `bundle.zip`:
+
+```
+bundle.zip
+  bundle-cfg.yaml           (or mh-bundle.yaml)
+  fn-call-cc/
+    mh-function.yaml
+    src/
+      mhdg-rg-call-cc.jar
+    assets/
+      mhdg_mcp_server.py
+      rg_tools.py
+      rg_service.py
+  source-codes/
+    mhdg-rg-1.0.0.yaml
+```
+
+Incorrect structure (has a wrapping directory):
+
+```
+bundle.zip
+  my-bundle/                <-- WRONG: extra top-level directory
+    bundle-cfg.yaml
+    fn-call-cc/
+      ...
+```
+
+When a function uses `src` and `assetDir` fields in `mh-function.yaml`, the executable file is placed in the `src/` subdirectory and additional assets (scripts, configs) are placed in the `assets/` subdirectory within the function directory.
+
+
 ## Function configuration inside Bundle
 
 Inside a Bundle, each function is configured with a `mh-function.yaml` file (note: this is different from the standalone `function.yaml` format). The configuration uses version 2 format:
@@ -108,6 +144,21 @@ function:
   file: get-list-of-edition-pairs-2.0.3.py
   metas:
     - mh.task-params-version: 1
+```
+
+Another example with Java function using `src` and `assetDir`:
+```yaml
+version: 2
+function:
+  code: mhdg-rg.call-cc:1.0
+  env: java-25
+  file: mhdg-rg-call-cc.jar
+  src: src
+  assetDir: assets
+  metas:
+    - mh.task-params-version: 2
+  sourcing: dispatcher
+  type: mhdg-rg.call-cc
 ```
 
 Fields:
