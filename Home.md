@@ -29,7 +29,7 @@
 
 
 ### D
-- [Development of Function](development-of-function.md)
+- [Development of Function](development-of-function)
 - [dispatcher.yaml file](description-of-dispatcher-yaml)
 
 ### E
