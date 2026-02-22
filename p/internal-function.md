@@ -5,7 +5,11 @@
 
 - [Definition](#definition) 
 - [mh.batch-splitter](#batch-splitter) 
+- [mh.batch-line-splitter](#batch-line-splitter) 
 - [mh.batch-result-processor](#batch-result-processor)
+- [mh.aggregate](#aggregate)
+- [mh.evaluation](#evaluation)
+- [mh.exec-source-code](#exec-source-code)
 - [mh.permute-variables-and-hyper-params](#permute-variables-and-hyper-params)
 - [mh.experiment-result-processor](#experiment-result-processor)
 - [mh.nop](#nop)
@@ -40,13 +44,53 @@ They are typically used for orchestration tasks such as splitting input data int
 aggregating results, managing sub-processes, and other operations that require direct access 
 to the execution context graph and task state.
 
+Custom internal functions can be registered as Spring `@Service` beans implementing the 
+`InternalFunction` interface. The function code returned by `getCode()` is used to match the 
+function reference in SourceCode yaml.
+
 
 ### batch-splitter
 Full description of [mh.batch-splitter](internal-function-batch-splitter)
 
 
+### batch-line-splitter
+Full description of [mh.batch-line-splitter](internal-function-batch-line-splitter)
+
+
 ### batch-result-processor
 Full description of [mh.batch-result-processor](internal-function-batch-result-processor)
+
+
+### aggregate
+`mh.aggregate` collects output variables from all sub-tasks created by a splitter and combines 
+them into a single aggregated variable. It is used after a splitter's subProcesses complete, 
+to gather per-item results into one variable for downstream processing.
+
+Configuration uses the `variables` meta to specify which variable name to aggregate:
+
+```yaml
+- code: mh.aggregate
+  name: mh.aggregate
+  function:
+    code: mh.aggregate
+    context: internal
+  metas:
+    - variables: varStatisticsResult
+  outputs:
+    - name: varAggregatedResult
+      ext: .zip
+```
+
+The aggregated output is a ZIP archive containing all individual variable values. 
+This is typically used in combination with `mh.batch-line-splitter` or `mh.batch-splitter`.
+
+
+### evaluation
+Full description of [mh.evaluation](internal-function-evaluation)
+
+
+### exec-source-code
+Full description of [mh.exec-source-code](internal-function-exec-source-code)
 
 
 ### permute-variables-and-hyper-params
@@ -63,5 +107,3 @@ Full description of [mh.nop](internal-function-nop)
 
 ### finish
 Full description of [mh.finish](internal-function-finish)
-
-
