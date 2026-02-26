@@ -4,6 +4,7 @@
 ## Table of contents
 
 - [General Source code](#general-source-code)
+- [Process condition field](#process-condition-field)
 - [Batch specific Source code](#batch-specific-source-code)
 - [Experiment specific Source code](#experiment-specific-source-code)
 
@@ -14,6 +15,16 @@
 SourceCode schema v1 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v1.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v1.json)  
 SourceCode schema v2 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v2.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v2.json)  
 SourceCode schema v3 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v3.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v3.json)  
+
+
+## Process condition field
+
+Processes in SourceCode can have a `condition` field that controls whether the process 
+executes or is skipped based on a variable's runtime value. Conditions support Boolean 
+variable references, equality comparisons, Integer comparisons, and SpringEL ternary 
+expressions.
+
+Full documentation: [Describing conditions](describing-conditions)
 
 ## Batch specific Source code
 
