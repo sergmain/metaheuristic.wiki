@@ -5,6 +5,7 @@
 
 - [General Source code](#general-source-code)
 - [Process condition field](#process-condition-field)
+- [SpEL template resolution in process metas](#spel-template-resolution-in-process-metas)
 - [Batch specific Source code](#batch-specific-source-code)
 - [Experiment specific Source code](#experiment-specific-source-code)
 
@@ -25,6 +26,52 @@ variable references, equality comparisons, Integer comparisons, and SpringEL ter
 expressions.
 
 Full documentation: [Describing conditions](describing-conditions)
+
+## SpEL template resolution in process metas
+
+Process metas support `{{expression}}` placeholders that are resolved at task creation time
+using Spring Expression Language (SpEL) against MH variables. This eliminates duplication
+when subProcesses repeat identical structures with only variable name suffixes changing.
+
+For example, a meta value `variable-for-parentId: parentId{{level}}` resolves to
+`parentId1` when the MH variable `level` has value `1`, and `parentId2` when `level` is `2`.
+
+Arithmetic expressions are supported inside placeholders, so `check-objectives-{{level + 1}}`
+resolves to `check-objectives-1` when `level` is `0`.
+
+Only metas within `SourceCodeParamsYaml.Process#metas` (which end up in `TaskParamsYaml.task.metas`)
+are evaluated. Top-level SourceCode metas are not affected.
+
+If a placeholder references a variable that does not exist, the placeholder is left unchanged
+in the output.
+
+### Example
+
+````yaml
+subProcesses:
+  logic: sequential
+  processes:
+    - code: process-requirements
+      function:
+        code: requirement-processor:1.0
+      metas:
+        - variable-for-parentId: parentId{{level}}
+        - variable-for-reqJson: reqJson{{level}}
+        - check-step: check-objectives-{{level + 1}}
+````
+
+When the variable `level` equals `2`, the metas resolve to:
+
+````yaml
+metas:
+  - variable-for-parentId: parentId2
+  - variable-for-reqJson: reqJson2
+  - check-step: check-objectives-3
+````
+
+This allows YAML anchors to be used for process definitions that differ only in level-specific
+variable names, significantly reducing SourceCode duplication for deeply nested subProcesses.
+
 
 ## Batch specific Source code
 
