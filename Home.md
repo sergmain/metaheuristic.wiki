@@ -71,6 +71,7 @@
 - [Schemas](schemas)
 - [Security](security)
 - [SourceCode](source-code)
+- [SourceCode DSL (.mhsc)](source-code-dsl)
 
 ### T
 - [Task's params.yaml file](description-of-task-params-yaml)
