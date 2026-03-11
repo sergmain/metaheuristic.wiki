@@ -61,10 +61,19 @@ source "my-source-code-1.0" (strict, clean, instances = 3) {
 }
 ````
 
+Access control restricts which company groups can use this SourceCode:
+
+````
+source "edition-maker-5.0.26" (strict, ac = "ric411,test,cons") {
+    // ...
+}
+````
+
 Source options:
 - `strict` — enables strict naming validation
 - `clean` — marks the source code as clean (deletes output variables on re-run)
 - `instances = N` — sets the number of instances
+- `ac = "group1,group2"` — access control groups (comma-separated list)
 
 ## Variables block
 
@@ -274,8 +283,7 @@ Both line comments and block comments are supported:
 - Colon (`:`) is not allowed in identifiers. Function codes that use colons (e.g. 
   `mh.multiply:1.2`) must use underscores instead (`mh.multiply_1.2`). The colon character 
   is reserved as the variable modifier separator.
-- Access control (`ac`) and source-level `metas` are parsed but not stored in 
-  `SourceCodeGraph` (they are properties of `SourceCodeParamsYaml.SourceCode`, not the graph).
+- Source-level `metas` are parsed but not yet stored in `SourceCodeGraph`.
 
 ## Complete example
 
