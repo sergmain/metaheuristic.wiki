@@ -8,6 +8,7 @@
 - [Metas](#metas)
 - [Expression syntax](#expression-syntax)
 - [Usage examples](#usage-examples)
+- [Limitations](#limitations)
 
 - [to Index](Home)
 - [to list of Internal functions](internal-function)
@@ -123,3 +124,48 @@ A common pattern after a fan-out/fan-in section to signal that the process compl
     - expression: ricList = 'RLAW251,RLAW411'
 ```
 
+
+### Limitations
+
+**Single expression per process.** Each `mh.evaluation` process can evaluate only one 
+expression. This is because the underlying implementation uses Spring's `SpelExpressionParser`, 
+which parses a single SpEL expression — semicolons and multi-statement syntax are not supported.
+
+To initialize multiple variables, use separate `mh.evaluation` processes for each one:
+
+````
+// YAML
+- code: mh.eval-init-0
+  function:
+    code: mh.evaluation
+    context: internal
+  outputs:
+    - name: mh_int_0
+      ext: .txt
+  metas:
+    - expression: mh_int_0 = 0
+
+- code: mh.eval-init-1
+  function:
+    code: mh.evaluation
+    context: internal
+  outputs:
+    - name: mh_int_1
+      ext: .txt
+  metas:
+    - expression: mh_int_1 = 1
+````
+
+In `.mhsc` DSL:
+
+````
+mh.eval-init-0 := internal mh.evaluation {
+    -> mh_int_0: ext=".txt"
+    meta expression = "mh_int_0 = 0"
+}
+
+mh.eval-init-1 := internal mh.evaluation {
+    -> mh_int_1: ext=".txt"
+    meta expression = "mh_int_1 = 1"
+}
+````
