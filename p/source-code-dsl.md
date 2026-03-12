@@ -23,6 +23,7 @@
 - [Comments](#comments)
 - [Known limitations](#known-limitations)
 - [Additional notes](#additional-notes)
+- [Template limitations](#template-limitations)
 - [Complete example](#complete-example)
 
 - [to Index](Home)
@@ -375,6 +376,42 @@ when currIndex > factorialOf - 1
 when currIndex < factorialOf
 ````
 
+
+## Template limitations
+
+Template calls (`@name(args)`) can only appear inside subprocess blocks (`sequential`, 
+`parallel`, `race`) or `for` loops. They **cannot** be used at the top level of a 
+`source` body. This is because the grammar defines `sourceElement` as one of `defDecl`, 
+`variablesBlock`, `metasBlock`, `processDecl`, `templateDecl`, or `forLoop` — but not 
+`templateCall`.
+
+Additionally, while template arguments accept literal integers and strings (not just loop 
+variables), standalone template calls with arbitrary arguments like the following are 
+**not valid** at the source level:
+
+````
+// NOT VALID at source level
+@initVar(1, 0)
+@initVar(2, 1)
+@initVar(3, 5)
+````
+
+To use template calls with arbitrary arguments, wrap them in a subprocess block:
+
+````
+mh.nop-init := internal mh.nop {
+    sequential {
+        @initVar(1, 0)
+        @initVar(2, 1)
+        @initVar(3, 5)
+    }
+}
+````
+
+Note that wrapping in a subprocess changes the `taskContextId` — the template-expanded 
+processes will execute in a child context rather than the top-level context. This matters 
+when downstream processes at the top level need to reference the variables created by 
+these template-expanded processes.
 
 ## Complete example
 
