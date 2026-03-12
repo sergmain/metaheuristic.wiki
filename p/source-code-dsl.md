@@ -22,6 +22,7 @@
 - [Meta declarations](#meta-declarations)
 - [Comments](#comments)
 - [Known limitations](#known-limitations)
+- [Additional notes](#additional-notes)
 - [Complete example](#complete-example)
 
 - [to Index](Home)
@@ -374,7 +375,6 @@ when currIndex > factorialOf - 1
 when currIndex < factorialOf
 ````
 
-This wiki page was created completely by Opus 4.6
 
 ## Complete example
 
@@ -418,3 +418,5 @@ source "trafaret-image-1.0.10-411" {
     }
 }
 ````
+
+This wiki page was created completely by Opus 4.6
