@@ -321,6 +321,61 @@ Both line comments and block comments are supported:
   `mh.multiply:1.2`) must use underscores instead (`mh.multiply_1.2`). The colon character 
   is reserved as the variable modifier separator.
 
+## Additional notes
+
+### Globals-only variables block
+
+The `variables` block may contain only `global` declarations without any `<-` or `->` 
+entries. This is valid when a source code consumes only global variables and has no 
+source-level inputs or outputs:
+
+````
+variables {
+    global mh_int_0, mh_int_1, mh_int_5
+}
+````
+
+### Outputs without modifiers
+
+Variable modifiers (`type`, `ext`, `nullable`, etc.) are optional. A bare variable name 
+is valid in both `<-` and `->` declarations:
+
+````
+variables {
+    <- currIndex, inputValue, factorialOf
+    -> factorialResult
+}
+````
+
+### Processes with no inputs or outputs
+
+A process block is not required to have `<-` or `->` declarations. A process may contain 
+only meta entries, conditions, or other attributes. This is common for evaluation processes 
+that operate on variables already in scope:
+
+````
+mh.evaluation0 := internal mh.evaluation {
+    when currIndex > factorialOf - 1
+    meta expression = "factorialResult = inputValue"
+}
+````
+
+### Condition without ternary
+
+Conditions do not require the ternary `? true : false` suffix. Arithmetic and logical 
+comparisons work as standalone condition expressions:
+
+````
+// Ternary form (explicit)
+when hasObjectives ? true : false
+
+// Comparison form (no ternary needed)
+when currIndex > factorialOf - 1
+when currIndex < factorialOf
+````
+
+This wiki page was created completely by Opus 4.6
+
 ## Complete example
 
 A batch-processing workflow with sequential subprocesses:
