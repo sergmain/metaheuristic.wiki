@@ -14,7 +14,6 @@
   - [Dynamic graph modification](#dynamic-graph-modification)
   - [Parallel execution](#parallel-execution)
 - [Turing completeness argument](#turing-completeness-argument)
-- [Comparison with other workflow systems](#comparison-with-other-workflow-systems)
 
 - [to Index](Home)
 - [to Concept, architecture](concept-architecture)
@@ -125,24 +124,3 @@ requirement through the following capabilities:
 These five capabilities are sufficient to simulate any Turing machine. Therefore MH is
 Turing-complete.
 
-## Comparison with other workflow systems
-
-Most workflow orchestration systems (Apache Airflow, Prefect, Dagster, Luigi) define
-static DAGs — the graph structure is fixed at definition time and cannot change during
-execution. They are not Turing-complete on their own; their computational power comes
-from the external code (Python functions, shell scripts) that their tasks invoke.
-
-Systems with custom DSLs (Nextflow, Snakemake, WDL, CWL) are similarly constrained.
-Nextflow's channel-based dataflow model allows reactive composition but cannot rewrite
-the graph at runtime. WDL's `scatter` provides data-dependent parallelism but not
-arbitrary graph modification.
-
-AWS Step Functions (Amazon States Language) comes closer — its `Choice` states provide
-branching and `Map` states provide dynamic iteration. However, a Step Function cannot
-invoke itself recursively or modify its own state machine definition during execution.
-
-MH differs from all of these in a fundamental way: the execution engine itself is
-Turing-complete, independent of the Functions it executes. Even if every Function were a
-no-op (like `mh.nop`), the combination of `mh.evaluation`, `mh.exec-source-code`, `when`
-conditions, and Variable manipulation provides sufficient computational power to express
-any computable function.
