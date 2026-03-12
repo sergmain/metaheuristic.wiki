@@ -283,7 +283,6 @@ Both line comments and block comments are supported:
 - Colon (`:`) is not allowed in identifiers. Function codes that use colons (e.g. 
   `mh.multiply:1.2`) must use underscores instead (`mh.multiply_1.2`). The colon character 
   is reserved as the variable modifier separator.
-- Source-level `metas` are parsed but not yet stored in `SourceCodeGraph`.
 
 ## Complete example
 
