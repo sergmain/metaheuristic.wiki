@@ -18,6 +18,7 @@
 - [Cases](/p/c/cases)
 - [Clouds](/p/clouds)
 - [Concept](/p/concept-architecture#concept)
+- [Computational model](/p/computational-model)
 - [Conditions (describing conditions)](/p/describing-conditions)
 - [Contacts](/p/contacts)
 - [Copyright](/p/license-licensing-copyright#copyright)

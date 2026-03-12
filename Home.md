@@ -3,6 +3,7 @@
 
 - [Immediate start](Immediate-start)
 - [Concept, architecture](concept-architecture)
+- [Computational model](computational-model)
 - [Full installation](full-installation)
 - [Full table of content](full-table-of-content)
 - [License, Licensing, and Copyright](license-licensing-copyright)

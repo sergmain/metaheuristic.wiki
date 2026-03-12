@@ -9,7 +9,7 @@
 - [to Index](Home)
 
 ## Concept
-Metaheuristic is an application which implements (or intended to) a Turing complete machine. The main use of MH is a management of distributed tasks.
+Metaheuristic is an application which implements a Turing-complete machine. For a formal analysis of MH as a computational model, see [Computational model](computational-model). The main use of MH is a management of distributed tasks.
 Common cases of usage are:
 
  - Batch processing. \
