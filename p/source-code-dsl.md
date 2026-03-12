@@ -18,6 +18,7 @@
 - [SubProcesses](#subprocesses)
 - [Templates and for-loops](#templates-and-for-loops)
 - [Parameterized identifiers](#parameterized-identifiers)
+- [Constants (def)](#constants-def)
 - [Meta declarations](#meta-declarations)
 - [Comments](#comments)
 - [Known limitations](#known-limitations)
@@ -48,7 +49,7 @@ can be used anywhere YAML SourceCode files are accepted.
 
 The full ANTLR4 grammar is maintained in the Metaheuristic repository:
 
-[MhSourceCode.g4](https://github.com/sergmain/metaheuristic/blob/master/apps/metaheuristic/src/main/antlr4/ai/metaheuristic/ai/dispatcher/source_code/graph/mhsc/MhSourceCode.g4)
+[MhSourceCode.g4](https://github.com/sergmain/metaheuristic/blob/master/apps/commons/src/main/antlr4/ai/metaheuristic/ai/dispatcher/source_code/graph/mhsc/MhSourceCode.g4)
 
 ## Source declaration
 
@@ -247,6 +248,42 @@ Identifiers can include parameterized segments that are resolved during for-loop
 - `{L-1}` — substitutes value - offset
 
 For example, `requirementId{L+1}` inside a loop where `L=2` resolves to `requirementId3`.
+
+## Constants (def)
+
+The `def` keyword declares source-level constants that can be referenced with `${name}`
+syntax anywhere an identifier is expected. This is especially useful for centralizing 
+function version numbers so they only need to be updated in one place.
+
+````
+source "mhdg-rg-1.0.0" (strict) {
+    def call_cc_ver = "1.0.4"
+    def read_project_ver = "1.0.7"
+
+    top_level_task := mhdg-rg.call-cc-${call_cc_ver} {
+        <- projectCode, projectTask
+        -> topLevelReqs: type=requirement, ext=".jsonl"
+        timeout 120
+    }
+
+    read_project := mhdg-rg.read-project-${read_project_ver} {
+        <- projectCode
+        timeout 60
+    }
+}
+````
+
+Key points:
+
+- `def` declarations are source-level only (inside the `source { }` block, alongside 
+  variables and processes)
+- The value can be a quoted string (`"1.0.4"`) or a bare identifier
+- References use `${name}` syntax, which is distinct from template parameter 
+  substitution (`{L}`, `{L+1}`)
+- Constants are resolved by the visitor during transpilation — they are purely textual 
+  substitutions, not SpEL expressions
+- `def` can appear anywhere in the source body (before or after processes), though by 
+  convention definitions should be placed at the top
 
 ## Meta declarations
 
