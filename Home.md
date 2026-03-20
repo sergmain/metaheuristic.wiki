@@ -15,7 +15,7 @@
 ### A
 - [Angular-based web-interface](angular-based-web-interface)
 - [application.properties](application_properties)
-- [Architecture](concept-architecture-roadmap#architecture)
+- [Architecture](concept-architecture#architecture)
 - [Asset server](asset-server)
 
 ### B
