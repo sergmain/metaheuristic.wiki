@@ -52,6 +52,7 @@
 
 ### P
 - [Package a Function](/p/package-a-function)
+- [Profiles (Spring)](/p/spring-profiles)
 
 ### Q
 - [Quick start](/p/quick-start)
@@ -65,6 +66,7 @@
 - [Security](/p/security)
 - [SourceCode](/p/source-code)
 - [SourceCode DSL (.mhsc)](/p/source-code-dsl)
+- [Spring Profiles](/p/spring-profiles)
 
 ### T
 - [Task's params.yaml file](/p/description-of-task-params-yaml)
