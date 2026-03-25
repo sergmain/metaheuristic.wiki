@@ -152,11 +152,13 @@ Variable modifiers follow the variable name after a `:` separator:
 - `array` — variable is an array
 - `parentContext` — use parent context for variable
 - `sourcing=<id>` — data sourcing (dispatcher, disk, git, inline)
+- `mutable` — allows this variable to be redeclared in subprocess contexts (variables are immutable by default)
 
 Multiple modifiers are separated by commas:
 
 ````
 varName: type=requirement-id, nullable, ext=".txt"
+mutableVar: mutable, ext=".txt"
 ````
 
 ### Process attributes
