@@ -18,6 +18,41 @@ SourceCode schema v1 - [https://docs.metaheuristic.ai/schemas/source-code-schema
 SourceCode schema v2 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v2.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v2.json)  
 SourceCode schema v3 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v3.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v3.json)  
 
+### Source-level `type` field
+
+The `source` block supports an optional `type` field — a free-form string that classifies 
+the SourceCode (e.g. `"batch-processing"`, `"experiment"`, `"data-pipeline"`). The value 
+is stored in `SourceCodeStoredParamsYaml.type` and propagated through the creation path 
+(`SourceCodeService.createSourceCode`, `BundleService.uploadFromFile`).
+
+The field is `@Nullable` — when omitted, `type` is `null`. No validation is performed on 
+the value; it is purely informational metadata.
+
+YAML example:
+
+````yaml
+version: 6
+source:
+  uid: my-source-code-1.0
+  type: batch-processing
+  processes:
+    - code: process-1
+      name: process-1
+      function:
+        code: function-01
+      # ...
+````
+
+MHSC equivalent (see [SourceCode DSL](source-code-dsl)):
+
+````
+source "my-source-code-1.0" (type = "batch-processing") {
+    process-1 := function-01 {
+        // ...
+    }
+}
+````
+
 
 ## Process condition field
 

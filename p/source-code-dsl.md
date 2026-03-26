@@ -72,11 +72,28 @@ source "edition-maker-5.0.26" (strict, ac = "ric411,test,cons") {
 }
 ````
 
+The `type` option attaches a classification label to the SourceCode:
+
+````
+source "my-pipeline-1.0" (type = "data-pipeline") {
+    // ...
+}
+````
+
+Multiple options can be combined:
+
+````
+source "my-batch-1.0" (strict, clean, type = "batch-processing", instances = 5) {
+    // ...
+}
+````
+
 Source options:
 - `strict` — enables strict naming validation
 - `clean` — marks the source code as clean (deletes output variables on re-run)
 - `instances = N` — sets the number of instances
 - `ac = "group1,group2"` — access control groups (comma-separated list)
+- `type = "some-type"` — free-form classification string (e.g. `"batch-processing"`, `"experiment"`). Optional; stored in `SourceCodeStoredParamsYaml.type`
 
 ## Variables block
 
