@@ -3,6 +3,7 @@
 
 ## Table of contents
 
+- [SourceCode UID versioning](#sourcecode-uid-versioning)
 - [General Source code](#general-source-code)
 - [Process condition field](#process-condition-field)
 - [SpEL template resolution in process metas](#spel-template-resolution-in-process-metas)
@@ -17,6 +18,28 @@
 SourceCode schema v1 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v1.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v1.json)  
 SourceCode schema v2 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v2.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v2.json)  
 SourceCode schema v3 - [https://docs.metaheuristic.ai/schemas/source-code-schema-v3.json](https://docs.metaheuristic.ai/schemas/source-code-schema-v3.json)  
+
+### SourceCode UID versioning
+
+A SourceCode `uid` may include a version suffix for sorting and selection purposes. 
+The version suffix is the portion after the last `-` character in the uid, and it must 
+follow the pattern `\d+(\.\d+)*` — one or more dot-separated numeric segments.
+
+Valid examples:
+- `mhdg-rg-flat-1.0.0` — base uid `mhdg-rg-flat`, version `1.0.0`
+- `my-pipeline-42.69.1337` — base uid `my-pipeline`, version `42.69.1337`
+- `my-source-code-2` — base uid `my-source-code`, version `2`
+- `my-source-code-1.0` — base uid `my-source-code`, version `1.0`
+- `my-source-code-1.0.0.1` — base uid `my-source-code`, version `1.0.0.1`
+- `my-source-code` — valid uid with no version (treated as the lowest version when sorting)
+
+The version suffix is used when the system needs to find the latest SourceCode among 
+multiple versions sharing the same base uid. SourceCodes are grouped by their base uid 
+(the uid with the version suffix stripped), and within each group the version segments 
+are compared lexicographically (segment by segment, numerically). A uid without a version 
+suffix is always treated as the lowest version in its group.
+
+There is no limit on the number of version segments or on the numeric value of each segment.
 
 ### Source-level `type` field
 

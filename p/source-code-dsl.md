@@ -88,6 +88,14 @@ source "my-batch-1.0" (strict, clean, type = "batch-processing", instances = 5) 
 }
 ````
 
+The UID string may include an optional version suffix after the last `-` character.
+The version suffix must match the pattern `\d+(\.\d+)*` — one or more dot-separated 
+numeric segments (e.g. `1`, `1.0`, `1.0.0`, `42.69.1337`). This version is used for 
+sorting when the system selects the latest SourceCode among versions sharing the same 
+base uid. A uid without a version suffix is treated as the lowest version.
+
+See [SourceCode UID versioning](source-code#sourcecode-uid-versioning) for details.
+
 Source options:
 - `strict` — enables strict naming validation
 - `clean` — marks the source code as clean (deletes output variables on re-run)
