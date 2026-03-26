@@ -31,6 +31,10 @@ public class SourceCodeParamsYamlV5 implements BaseParams {
 
 The **current** (latest) version class is named without a version suffix, e.g. `SourceCodeParamsYaml`. **This class must be kept as a copy of the highest-numbered versioned class** (e.g. if the latest version is V5, then `SourceCodeParamsYaml` and `SourceCodeParamsYamlV5` must have the same fields and structure). The version-less class may contain minor refinements such as additional interface implementations or improved validation messages, but the data schema must remain identical. All inner classes in the version-less class are named without a version suffix (e.g. `Process` instead of `ProcessV5`). This is the only class that application business logic works with.
 
+> **⚠ CRITICAL RULE: The version-less class and the highest-numbered versioned class MUST HAVE THE SAME SET OF FIELDS — always.** If a field exists in the version-less class, it must also exist in the latest versioned class, and vice versa. A mismatch between these two classes is a bug. Serialization uses the version-less class, but deserialization goes through the versioned class — so any field present in the serialized YAML but missing from the versioned class will cause a deserialization error (`Unable to find property`). This rule applies to all fields, including `@Nullable` ones.
+
+**Exception — `@Nullable` fields do not require a version bump.** If a new field is declared as `@Nullable`, it can be added directly to both the version-less class and the corresponding highest-numbered versioned class without creating a new version. Because SnakeYAML is configured with `setSkipMissingProperties(true)`, older YAML documents that lack the new field will deserialize successfully — the field will simply remain `null`. This avoids unnecessary version proliferation for backward-compatible, optional additions.
+
 ### 2. Version-Specific Utility Classes (`*ParamsYamlUtilsV<N>`)
 
 For each versioned data class, there is a corresponding utility class that extends `AbstractParamsYamlUtils`. This abstract class is parameterized with six generic types:
