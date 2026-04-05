@@ -20,6 +20,7 @@
 - [Parameterized identifiers](#parameterized-identifiers)
 - [Constants (def)](#constants-def)
 - [Meta declarations](#meta-declarations)
+- [Include directive](#include-directive)
 - [Comments](#comments)
 - [Known limitations](#known-limitations)
 - [Additional notes](#additional-notes)
@@ -343,6 +344,116 @@ Both line comments and block comments are supported:
 /* This is a
    block comment */
 ````
+
+## Include directive
+
+The `include` directive allows `.mhsc` source files to incorporate content from 
+**part files** (`.mhscp` extension). This reduces duplication when multiple SourceCode 
+definitions share common process definitions, templates, or variable blocks.
+
+### Part files
+
+Part files use the `.mhscp` extension (MetaHeuristic SourceCode Part). A part file is 
+a text fragment of `.mhsc` content — it is not a standalone SourceCode definition and 
+has no `source` wrapper. Part files are placed in the same directory as the `.mhsc` 
+source files within a bundle.
+
+### Syntax
+
+Inside a `source { }` block, use the `include` directive with a part name (without 
+extension):
+
+````
+source "my-pipeline-test-1.0" (strict, type = "data-pipeline") {
+    def call_cc_ver = "1.0.4"
+    include "shared-pipeline-body"
+}
+````
+
+The resolver looks for a file named `shared-pipeline-body.mhscp` in the same directory 
+as the source file.
+
+### Example
+
+Given these files in the `source-codes/` directory:
+
+**`shared-pipeline-body.mhscp`** (part file):
+````
+variables {
+    <- projectCode
+}
+
+mh.evaluation := internal mh.evaluation {
+    -> synthetic: ext=".txt"
+    meta expression = "synthetic = true"
+}
+
+template processLevel(L) {
+    store-req-{L} := internal store-req {
+        <- reqJson{L}
+        timeout 60
+    }
+}
+````
+
+**`my-pipeline-test-1.0.mhsc`** (source file):
+````
+source "my-pipeline-test-1.0" (strict) {
+    def call_cc_ver = "1.0.4"
+    include "shared-pipeline-body"
+
+    mh.batch-splitter := internal mh.batch-splitter {
+        meta variable-for-splitting = "data"
+        sequential {
+            @processLevel(0)
+        }
+    }
+}
+````
+
+**`my-pipeline-prod-1.0.mhsc`** (source file):
+````
+source "my-pipeline-prod-1.0" (strict) {
+    def call_cc_ver = "1.0.4"
+    include "shared-pipeline-body"
+
+    mh.batch-splitter := internal mh.batch-splitter {
+        meta variable-for-splitting = "data"
+        sequential {
+            @processLevel(0)
+            @processLevel(1)
+            @processLevel(2)
+        }
+    }
+}
+````
+
+Both source files share the same variables, evaluation process, and template 
+definitions from the part file, while defining their own DAG nesting structure.
+
+### Resolution
+
+Includes are resolved as **textual substitution at bundle-packing time**. The bundler 
+replaces each `include "name"` line with the content of the corresponding `.mhscp` 
+file, preserving indentation. The fully expanded `.mhsc` text is what gets stored in 
+the `MH_SOURCE_CODE` database table — the stored content is self-sufficient and contains 
+no `include` directives.
+
+Part files (`.mhscp`) are not included in the bundle zip and are not uploaded to the 
+dispatcher. They exist only as authoring-time artifacts.
+
+### Key points
+
+- Part files use the `.mhscp` extension
+- The `include` directive takes only the part name, without extension
+- Part files must be in the same directory as the source file that includes them
+- Includes can be nested (a part file can include another part file)
+- Circular includes are detected and rejected
+- Maximum nesting depth is 10
+- `def` constants defined in the `source` block are available in included content 
+  (since includes are resolved before parsing, and `def` declarations are processed 
+  during the visitor pass over the fully expanded text)
+- The `include` directive is only supported at the top level inside `source { }` blocks
 
 ## Known limitations
 
