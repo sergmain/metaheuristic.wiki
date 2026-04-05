@@ -310,6 +310,9 @@ Key points:
 - The value can be a quoted string (`"1.0.4"`) or a bare identifier
 - References use `${name}` syntax, which is distinct from template parameter 
   substitution (`{L}`, `{L+1}`)
+- `${name}` references are resolved both in identifier positions (e.g. function codes 
+  like `mhdg-rg.call-cc-${call_cc_ver}`) and inside quoted string values (e.g. 
+  `meta expression = "synthetic = ${synthetic_var}"`)
 - Constants are resolved by the visitor during transpilation — they are purely textual 
   substitutions, not SpEL expressions
 - `def` can appear anywhere in the source body (before or after processes), though by 
