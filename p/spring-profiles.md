@@ -13,6 +13,7 @@
   - [disk-storage](#disk-storage)
   - [test](#test)
   - [disable-check-frontend](#disable-check-frontend)
+  - [mcp](#mcp)
 - [Database profiles](#database-profiles)
   - [h2](#h2)
   - [mysql](#mysql)
@@ -104,6 +105,55 @@ the `FrontendCheckerService` and its scheduled check in `Schedulers` are not act
 This prevents the application from shutting down when the Angular frontend is not running — 
 useful during development or headless testing of the standalone mode.
 
+#### mcp
+
+Activates the Metaheuristic MCP (Model Context Protocol) Server — a debug/tracing endpoint that exposes
+internal MH state to external MCP clients (Claude Desktop, Claude Code, MCP Inspector, etc.) over a
+Streamable HTTP transport. Used **only in combination with `dispatcher`** (`dispatcher & mcp`).
+
+When this combination is active, an MCP server is auto-configured at `/rest/v1/mcp` (via the
+`spring-ai-starter-mcp-server-webmvc` starter, Spring AI 1.1.4) exposing the following tools:
+
+- `mh_get_variable_info` — metadata for an internal Variable by id
+- `mh_get_variable_content` — content of an internal Variable, truncated to N bytes (default 1024, max 65536)
+- `mh_start_exec_context` / `mh_stop_exec_context` — transition an ExecContext to STARTED / STOPPED
+- `mh_get_task_info` — Task info by id (execState, completion flags, timestamps)
+- `mh_reset_task` — reset a Task (delegates to `TaskResetService.resetTaskAndExecContext`)
+- `mh_get_exec_context_info` — ExecContext info by id (state, associated graph/task-state/variable-state ids)
+- `mh_get_exec_context_graph` — ExecContextGraph by id (raw params YAML — the static Process DAG)
+- `mh_get_exec_context_task_state` — ExecContextTaskState by id (raw params YAML — the dynamic Task DAG)
+
+A sibling REST endpoint `GET /rest/v1/mcp-info` returns a JSON summary of the running MCP server, the
+endpoint URL, and the list of registered tools — useful for a quick `curl` smoke test.
+
+The `mcp` profile loads `application-mcp.properties`, which sets `spring.ai.mcp.server.enabled=true`,
+`spring.ai.mcp.server.protocol=STREAMABLE`, `spring.ai.mcp.server.type=SYNC`, and pins the endpoint
+to `/rest/v1/mcp`. By default (without the `mcp` profile) the MCP server is disabled
+(`spring.ai.mcp.server.enabled=false` in `application.properties`).
+
+All MCP-related classes are guarded by `@Profile("dispatcher & mcp")`, so the MCP server only spins up
+when **both** profiles are active. The MCP profile has no effect on processor-only nodes.
+
+**Security note:** the MCP endpoint currently has no built-in authentication. For local debugging this
+is fine; for any non-localhost exposure, add a bearer-token filter or restrict the endpoint at the
+ingress / firewall level.
+
+**Example Claude Desktop config (`claude_desktop_config.json`):**
+```json
+{
+  "mcpServers": {
+    "metaheuristic": {
+      "command": "npx",
+      "args": [
+        "mcp-remote@latest",
+        "--http",
+        "http://localhost:PORT/rest/v1/mcp"
+      ]
+    }
+  }
+}
+```
+
 ---
 
 ### Database profiles
@@ -172,6 +222,7 @@ Some profiles are designed to work together. Common combinations:
 | `standalone,dispatcher,processor,h2` | Desktop (Electron) mode with everything in one JVM |
 | `standalone,disable-check-frontend,dispatcher,processor,h2` | Same as above but without frontend health check |
 | `dispatcher,disk-storage,h2` | Dispatcher with file-based blob storage instead of DB |
+| `dispatcher,mcp,h2` | Dispatcher with MCP debug server enabled at `/rest/v1/mcp` |
 
 ---
 
@@ -200,4 +251,13 @@ java -Dspring.profiles.active=dispatcher,postgresql,websocket -jar metaheuristic
 **Standalone desktop mode:**
 ```
 java -Dspring.profiles.active=standalone,dispatcher,processor,h2,websocket -jar metaheuristic.jar
+```
+
+**Dispatcher with MCP debug server enabled (for tracing/debugging from Claude Desktop, MCP Inspector, etc.):**
+```
+java -Dspring.profiles.active=dispatcher,mcp,h2 -jar metaheuristic.jar
+```
+After startup, verify with:
+```
+curl http://localhost:PORT/rest/v1/mcp-info
 ```
