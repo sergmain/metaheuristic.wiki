@@ -351,3 +351,135 @@ The multi-versioning components are organized into two package hierarchies:
 ## Configurations Using This Pattern
 
 This multi-versioning mechanic is applied across many configuration types in the project, including but not limited to: SourceCode, SourceCodeStored, Task, TaskFile, Function, Environment, Batch, Variable, DataStorage, Auth, Scheme, BundleCfg, and others - each with its own independent version chain.
+
+
+---
+
+# Multi-Versioning Mechanic for JSON Configurations
+
+## Overview
+
+In addition to the YAML mechanic described above, the project provides a parallel JSON-based multi-versioning system with identical semantics. It is used when a configuration is persisted as JSON (for example, in a database `TEXT`/`LONGTEXT`/`MEDIUMTEXT` column) rather than as a YAML file. The conceptual model — frozen versioned classes, a version-less current class, per-version utilities forming an upgrade chain, a registry, and a core engine — is exactly the same. Only the serialization format and the names of the framework classes differ.
+
+The JSON variant is the right choice for params stored inline on JPA entities (e.g. `RG_PRODUCT_PROJECT.PARAMS`, `RG_PRODUCT_PROJECT.BACK_REFERENCES`). Business logic still works only with the version-less class; the database may hold any prior version.
+
+## JSON-Specific Class Mapping
+
+The JSON framework mirrors the YAML one class-for-class. The naming convention drops the `Yaml` infix:
+
+| Concern | YAML framework | JSON framework |
+|---|---|---|
+| Versioned data class | `FooParamsYamlV<N>` | `FooParamsV<N>` |
+| Version-less data class | `FooParamsYaml` | `FooParams` |
+| Per-version utility | `FooParamsYamlUtilsV<N>` | `FooParamsJsonUtilsV<N>` |
+| Registry | `FooParamsYamlUtils` (`BASE_YAML_UTILS`) | `FooParamsUtils` (`BASE_JSON_UTILS`) |
+| Abstract utility base | `AbstractParamsYamlUtils` | `AbstractParamsJsonUtils` |
+| Core engine | `BaseYamlUtils<T>` | `BaseJsonUtils<T>` |
+| Version detection | `YamlForVersioning.getParamsVersion` | `JsonForVersioning.getParamsVersion` |
+| Framework package | `ai.metaheuristic.commons.yaml.versioning` | `ai.metaheuristic.commons.json.versioning_json` |
+
+All the invariants from the YAML section apply unchanged, in particular:
+
+> **⚠ CRITICAL RULE: the version-less class and the highest-numbered versioned class MUST HAVE THE SAME SET OF FIELDS.** A field present in the serialized JSON but missing from the versioned class causes a deserialization error. The version-less class is what serialization uses; deserialization goes through the versioned class.
+
+The `BaseParams` contract is also identical: each data class declares `public final int version = <N>;`, and Lombok `@Data` generates the `getVersion()` getter that satisfies the interface. **Do not hand-write a `getVersion()` method** — a hand-written `@JsonIgnore`-annotated getter hides the `version` field from Jackson, which then omits it from the serialized JSON and breaks version detection on read-back.
+
+## JSON Utility Example (latest, single-version chain)
+
+When a config has only V1 so far, the V1 utility is simultaneously the chain head and the producer of the version-less class. Inner types are mapped element-by-element, exactly as in the YAML latest-utility example:
+
+```java
+public class FooParamsJsonUtilsV1
+    extends AbstractParamsJsonUtils<
+        FooParamsV1,     // current versioned data
+        FooParams,       // upgrades to the version-less (latest) class
+        Void,            // no next utility (end of chain)
+        Void, Void, Void>
+{
+    @Override
+    public int getVersion() { return 1; }
+
+    @Override
+    public FooParams upgradeTo(FooParamsV1 src) {
+        src.checkIntegrity();
+        FooParams trg = new FooParams();
+        // version is `public final int version = 1` on both sides; nothing to copy.
+        src.items.stream().map(this::toItem)
+            .collect(Collectors.toCollection(() -> trg.items));
+        trg.checkIntegrity();
+        return trg;
+    }
+
+    private FooParams.Item toItem(FooParamsV1.Item src) {
+        FooParams.Item trg = new FooParams.Item();
+        // ... copy every field ...
+        return trg;
+    }
+
+    @Override
+    public Void nextUtil() { return null; }  // end of chain
+
+    @Override
+    public Void prevUtil() { return null; }
+
+    @Override
+    public Void downgradeTo(Void unused) {
+        throw new DowngradeNotSupportedException();
+    }
+
+    @Override
+    public FooParamsV1 to(String s) {
+        try {
+            return BaseJsonUtils.getMapper().readValue(s, FooParamsV1.class);
+        }
+        catch (JsonProcessingException e) {
+            throw new ParamsProcessingException("Error: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public String toString(FooParamsV1 json) {
+        try {
+            return BaseJsonUtils.getMapper().writeValueAsString(json);
+        }
+        catch (JsonProcessingException e) {
+            throw new ParamsProcessingException("Error: " + e.getMessage(), e);
+        }
+    }
+}
+```
+
+The registry is the JSON analogue of the YAML one:
+
+```java
+public class FooParamsUtils {
+
+    private static final FooParamsJsonUtilsV1 UTILS_V_1 = new FooParamsJsonUtilsV1();
+    private static final FooParamsJsonUtilsV1 DEFAULT_UTILS = UTILS_V_1;
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static final BaseJsonUtils<FooParams> BASE_JSON_UTILS =
+        new BaseJsonUtils<>(
+            (Map) Map.of(
+                1, (AbstractParamsJsonUtils) UTILS_V_1
+            ),
+            (AbstractParamsJsonUtils) DEFAULT_UTILS
+        );
+}
+```
+
+Callers use `FooParamsUtils.BASE_JSON_UTILS.to(jsonString)` to read (returns the version-less class, upgrading through the chain) and `FooParamsUtils.BASE_JSON_UTILS.toString(fooParams)` to write. The "How to Add a New Version" walkthrough from the YAML section applies verbatim, substituting the JSON class names from the table above.
+
+## Version Detection in JSON
+
+`JsonForVersioning.getParamsVersion(String json)` extracts the **top-level** `version` field from the JSON using a streaming Jackson `JsonParser`, without building a full object tree. It walks the token stream of the root object and:
+
+- considers only `FIELD_NAME` tokens that are direct children of the root object;
+- skips the value subtree of every non-`version` field via `skipChildren()`;
+- returns the integer value of the first top-level `"version"` field whose value is a `VALUE_NUMBER_INT`;
+- ignores any `version` field nested inside a child object or array — only the top-level field counts;
+- defaults to version 1 when no top-level `version` field is present.
+
+The input is assumed to be well-formed JSON produced by this codebase. The detector does not defend against malformed or adversarial JSON.
+
+> **Historical note.** A prior implementation of `JsonForVersioning.getParamsVersion` called `skipChildren()` while positioned at the root `START_OBJECT`, which consumed the entire object body; the loop guard `while (nextToken() != END_OBJECT)` then spun forever because end-of-stream returns `null` (which is `!= END_OBJECT`). The corrected implementation iterates on `FIELD_NAME` tokens and treats top-level matches only. This bug was latent until the first database-backed JSON params consumer exercised the read path.
