@@ -49,6 +49,48 @@ function:
   type: simple-function
 ```
 
+> **Version 3 (per-OS `targets`).** As of `version: 3` the single `file`/`src` pair is
+> replaced by a `targets` map, so one Function package can carry binaries for several
+> operating systems. `version: 2` configs (with `file`/`src`) are still accepted and are
+> automatically upgraded to a single `mh-default` target, so existing Functions keep working
+> unchanged.
+
+`mh-function.yaml` (version 3) for an interpreter-based Function (one OS-agnostic target):
+```yaml
+version: 3
+function:
+  code: simple-function-1.2
+  env: python-3
+  params: param1 param2 param3
+  targets:
+    mh-default:
+      src: src
+      file: some-python-file.py
+  metas:
+  - mh.task-params-version: 1
+  sourcing: dispatcher
+  type: simple-function
+```
+
+`mh-function.yaml` (version 3) for a native Function with per-OS binaries (e.g. a Go port).
+`env` is omitted, since a native binary is executed directly without an interpreter:
+```yaml
+version: 3
+function:
+  code: call-cc:1.0
+  targets:
+    linux_amd64:   { src: bin/linux-amd64,   file: call-cc }
+    darwin_arm64:  { src: bin/darwin-arm64,  file: call-cc }
+    windows_amd64: { src: bin/windows-amd64, file: call-cc.exe }
+  metas:
+  - mh.task-params-version: 1
+  sourcing: dispatcher
+  type: call-cc
+```
+The Processor detects its own OS/arch at execution time, selects the matching target (falling
+back to `mh-default` when no exact key matches) and, for a native binary, restores the
+executable bit before launching. `src` paths always use `/` separators (normalised per-OS).
+
 How does it work?
 `python-3` is a string reference to environment which is configured at Processor side. Such a configuration is done in [env.yaml file](/p/description-of-env-yaml) 
 I.e.
@@ -65,9 +107,9 @@ The final command to execute Function at Processor side will be
 Fields in `mh-function.yaml`:   
 - code - string representation of code of concrete Function, must be unique within Dispatcher   
 - env - string reference to environment   
-- file - name of file which must be provisioned alongside with `mh-function.yaml`   
-- params - parameters for a file, which is specified in the field 'file'   
-- src - directory name where the function's source/executable files are located, relative to the function directory. Default value is `src`   
+- targets - (version 3+) a map of per-OS deployment targets. Each key is an OS/arch identifier (`linux_amd64`, `linux_arm64`, `windows_amd64`, `windows_arm64`, `darwin_amd64`, `darwin_arm64`) or `mh-default` for an OS-agnostic target. Each value has `src` (directory holding the file, relative to the function directory, default `src`) and `file` (the executable/artifact filename within `src`). The Processor selects the target matching its detected OS/arch, falling back to `mh-default`.   
+- file, src - (legacy, version 2) a single executable file and its directory; auto-upgraded to `targets: { mh-default: { src: <src>, file: <file> } }`, so existing `version: 2` Functions keep working.   
+- params - parameters for the selected target's file   
 - assetDir - optional, directory name containing unspecific asset files that will be copied to the Task's `asset` directory at execution time. See [Asset directory](#asset-directory) section   
 - metas - list of key-value pairs for configuration parameters   
 -- mh.task-params-version - the version of format of params.yaml file which 
@@ -94,6 +136,8 @@ my-function/
 ```
 
 The `src` directory (configurable via the `src` field, default is `src`) contains the actual executable files of the Function.
+
+For a multi-OS (version 3) Function, each `targets` entry has its own `src` directory, e.g. `bin/linux-amd64/`, `bin/windows-amd64/`; the whole package is zipped and uploaded together, and the Processor picks the directory for its own OS/arch at execution time.
 
 When a Function has an asset directory, the layout looks like:
 
