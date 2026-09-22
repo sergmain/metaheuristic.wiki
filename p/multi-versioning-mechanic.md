@@ -204,16 +204,9 @@ When serializing to an older version (via `toStringAsVersion()`), the reverse ch
 
 This is the most common task when working with the multi-versioning system. Below is a detailed walkthrough. Suppose the current latest version is V5 and you need to create V6.
 
-### Step 1. Create the new versioned data class
+At the start, `FooParamsYamlV5` and `FooParamsYaml` (version 5) have the same set of fields. At the end, `FooParamsYamlV5` is the frozen old schema, and `FooParamsYamlV6` and `FooParamsYaml` (version 6) have the same set of fields — the CRITICAL RULE holds again, now for V6.
 
-Copy the current version-less data class (e.g. `FooParamsYaml`) and rename the copy to `FooParamsYamlV6`. This snapshot preserves the V5 schema under a versioned name. Rename all inner classes to include the version suffix:
-- `Process` becomes `ProcessV6`
-- `Variable` becomes `VariableV6`
-- etc.
-
-Set `public final int version = 6;` in the new class.
-
-### Step 2. Update the current (version-less) data class
+### Step 1. Update the current (version-less) data class
 
 Modify `FooParamsYaml` with your schema changes (add/remove/rename fields, add new inner classes, etc.). Increment its version field:
 
@@ -225,7 +218,18 @@ public final int version = 5;
 public final int version = 6;
 ```
 
-Remember: after this step, `FooParamsYamlV6` (created in Step 1) is the frozen snapshot of the old schema, and `FooParamsYaml` is the new schema. The inner classes in `FooParamsYaml` stay without version suffixes. From this point on, `FooParamsYamlV6` must never be modified — its field structure is permanently immutable.
+The inner classes in `FooParamsYaml` stay without version suffixes. `FooParamsYamlV5` is not touched — it stays the exact V5 schema, so documents stored as version 5 keep loading.
+
+### Step 2. Create the new versioned data class
+
+Copy the **modified** version-less data class (`FooParamsYaml` as it is after Step 1) and rename the copy to `FooParamsYamlV6`. The copy carries the NEW schema — the same set of fields as `FooParamsYaml` — because every document written from now on carries `version: 6` and is read back through `FooParamsYamlV6` (see the CRITICAL RULE). Rename all inner classes to include the version suffix:
+- `Process` becomes `ProcessV6`
+- `Variable` becomes `VariableV6`
+- etc.
+
+Set `public final int version = 6;` in the new class.
+
+Remember: after this step, `FooParamsYamlV5` is the frozen snapshot of the old schema and must never be modified, while `FooParamsYamlV6` and `FooParamsYaml` both carry the new schema. `FooParamsYamlV6` stays a copy of `FooParamsYaml` for as long as V6 is the latest version; it becomes frozen in its turn when V7 is added.
 
 ### Step 3. Create the new utility class
 
@@ -249,8 +253,7 @@ public class FooParamsYamlUtilsV6
     public FooParamsYaml upgradeTo(FooParamsYamlV6 v6) {
         v6.checkIntegrity();
         FooParamsYaml p = new FooParamsYaml();
-        // ... map all fields from v6 to p ...
-        // ... set defaults for any new fields ...
+        // ... map all fields from v6 to p - both classes have the same set of fields ...
         p.checkIntegrity();
         return p;
     }
@@ -303,7 +306,7 @@ public class FooParamsYamlUtilsV5
 ```
 
 Update the methods accordingly:
-- `upgradeTo()`: change return type from `FooParamsYaml` to `FooParamsYamlV6`, map V5 fields to V6 fields.
+- `upgradeTo()`: change return type from `FooParamsYaml` to `FooParamsYamlV6`, map V5 fields to V6 fields. This is where the schema change is actually applied: defaults for new fields and conversion of changed ones (e.g. `DispatcherEventYamlUtilsV2` turns the enum `event` of V2 into the `String` of V3 via `name()`).
 - `nextUtil()`: return `FooParamsYamlUtils.BASE_YAML_UTILS.getForVersion(6)` instead of `null`.
 
 ### Step 5. Update the registry
@@ -333,9 +336,9 @@ public static final BaseYamlUtils<FooParamsYaml> BASE_YAML_UTILS = new BaseYamlU
 
 ### Summary checklist
 
-- [ ] New versioned data class created (`*V6`) as a copy of the old version-less class, with all inner classes suffixed
-- [ ] All previously created versioned data classes (`*V1` through `*V5`) are left untouched — their field structures are immutable
 - [ ] Version-less data class updated with new schema changes and incremented version field
+- [ ] New versioned data class created (`*V6`) as a copy of the **updated** version-less class — the same set of fields — with all inner classes suffixed
+- [ ] All previously created versioned data classes (`*V1` through `*V5`) are left untouched — their field structures are immutable
 - [ ] New utility class created (`*UtilsV6`) with `upgradeTo()` mapping V6 to version-less, `nextUtil()` returns null
 - [ ] Previous utility (`*UtilsV5`) rewired: generic types changed, `upgradeTo()` now maps V5 to V6, `nextUtil()` returns V6 utility
 - [ ] Registry updated: new utility added to the map, `DEFAULT_UTILS` updated
