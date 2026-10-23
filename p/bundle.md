@@ -228,6 +228,8 @@ Instead of packaging functions from local files, a Bundle can reference a git re
 java -jar package-bundle.jar --git-repo https://github.com/example/repo.git --git-branch main --git-commit HEAD --git-path common-bundle
 ```
 
+The tool takes its working directory as the base directory: the clone and the `bundles/` output are created there. Run a git-based packaging from an empty scratch directory outside every git working tree - never from a checkout of the repository being bundled, or the tool clones that repository into itself.
+
 When using git sourcing, the `--git-branch` value must be a plain branch name (e.g., `main`), not a remote reference (e.g., `origin/main`). Function signing with a private key is not supported for git-sourced bundles.
 
 
