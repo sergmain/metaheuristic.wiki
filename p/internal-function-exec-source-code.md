@@ -115,7 +115,8 @@ A SourceCode can call itself recursively via `mh.exec-source-code`. The child So
 
 Each recursion level creates a new, independent ExecContext with its own task graph. The recursion 
 terminates when a process in the child SourceCode produces output that prevents further recursion — 
-for example, when a splitter receives empty input and creates no sub-tasks.
+for example, when a splitter receives empty input and creates no sub-tasks, or when the recursive call 
+is an [optional step](describing-conditions#an-optional-step) whose condition no longer holds.
 
 Example — factorial-style tail recursion:
 
@@ -186,4 +187,12 @@ only position matters.
 6. The parent task resumes and the next process in the parent SourceCode can reference the output.
 
 If the child ExecContext fails, the error propagates to the parent task.
+
+While the child runs, the parent task stays IN_PROGRESS and holds no thread: the Dispatcher completes it when the child ends.
+
+- **An output the child didn't write.** A child that finishes without having written every output its SourceCode declares 
+  ends with an error, and so does the parent task. An ExecContext without a parent is not checked this way.
+- **A child that is gone.** When the child ExecContext was deleted, the parent task ends with an error instead of waiting.
+- **Stop and start.** Stopping an ExecContext stops every ExecContext below it, whatever the depth; starting it starts them 
+  again.
 

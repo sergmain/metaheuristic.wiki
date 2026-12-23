@@ -14,6 +14,7 @@
 - [How conditions affect execution](#how-conditions-affect-execution)
 - [Requirements](#requirements)
 - [Complete example](#complete-example)
+- [An optional step](#an-optional-step)
 
 - [to Index](Home)
 - [to SourceCode](source-code)
@@ -247,3 +248,31 @@ In this example:
 - If `hasWork` is `"true"`, the `mh.nop` block and its subProcesses execute normally
 - If `hasWork` is `"false"`, the entire conditional block (including `do-work`) is SKIPPED
 - `mh.finish` always runs regardless of the condition outcome
+
+## An optional step
+
+A task skipped by its own condition takes the tasks after it in the same sequence with it. A step that may be skipped while 
+the steps after it must still run is therefore written as two nested `mh.nop` processes: a plain one, the wrapper, and inside 
+it one with the condition, the gate. The work is the gate's subProcess. In the DSL:
+
+````
+author-wrapper := internal mh.nop {
+    sequential {
+        author-gate := internal mh.nop {
+            when testAuthor ? true : false
+            <- testAuthor
+            sequential {
+                author := my-author-function:1.0 {
+                    -> authorResult: ext=".txt"
+                }
+            }
+        }
+    }
+}
+
+verify := my-verify-function:1.0 { ... }
+````
+
+- If `testAuthor` is `"true"`, `author` runs and `verify` runs after it
+- If `testAuthor` is `"false"`, the gate and `author` are SKIPPED; the wrapper isn't, so `verify` runs
+- Two gates with opposite conditions, each in a wrapper, make an if / else
